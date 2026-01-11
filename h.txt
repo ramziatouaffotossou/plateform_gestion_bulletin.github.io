@@ -1,0 +1,272 @@
+<?php
+require('phpqrcode/qrlib.php');
+
+// Connexion à la base de données
+$host = "localhost";
+$user = "root";
+$pass = "";
+$db = "gestion_notes";
+$conn = mysqli_connect($host, $user, $pass, $db);
+
+// Vérification de la connexion
+if (!$conn) {
+    die("Erreur de connexion à la base de données: " . mysqli_connect_error());
+}
+
+// Vérifie si le matricule est fourni
+if (isset($_GET['matricule'])) {
+    // Sécurisation du matricule contre les injections SQL
+    $matricule = mysqli_real_escape_string($conn, $_GET['matricule']);
+} else {
+    die("Erreur : matricule non fourni dans l'URL.");
+}
+
+// Récupération des infos de l'étudiant avec requête préparée
+$query = "SELECT * FROM etudiants WHERE matricule=?";
+$stmt = mysqli_prepare($conn, $query);
+mysqli_stmt_bind_param($stmt, "s", $matricule);
+mysqli_stmt_execute($stmt);
+$result = mysqli_stmt_get_result($stmt);
+$etudiant = mysqli_fetch_assoc($result);
+
+// Vérification si l'étudiant existe
+if (!$etudiant) {
+    die("Étudiant avec le matricule '$matricule' non trouvé.");
+}
+
+// Récupération de toutes les matières
+$query_matieres = "SELECT * FROM matieres ORDER BY id";
+$result_matieres = mysqli_query($conn, $query_matieres);
+$matieres = [];
+while ($row = mysqli_fetch_assoc($result_matieres)) {
+    $matieres[$row['id']] = $row;
+}
+
+// Récupération des notes de l'étudiant
+$query_notes = "
+SELECT matiere_id, nite 
+FROM gestion_notes 
+WHERE etudiant_id = ?
+";
+$stmt = mysqli_prepare($conn, $query_notes);
+mysqli_stmt_bind_param($stmt, "i", $etudiant['id']);
+mysqli_stmt_execute($stmt);
+$result_notes = mysqli_stmt_get_result($stmt);
+$notes_etudiant = [];
+while ($row = mysqli_fetch_assoc($result_notes)) {
+    $notes_etudiant[$row['matiere_id']] = $row['nite'];
+}
+
+// Calculs des totaux
+$total_coef = 0;
+$total_note_coef = 0;
+$total_credits = 0;
+?>
+<!DOCTYPE html>
+<html lang="fr">
+<head> 
+    <meta charset="UTF-8">
+    <title>Bulletin de <?= htmlspecialchars($etudiant['nom']) ?> <?= htmlspecialchars($etudiant['prenom']) ?></title>
+    <style>
+        /* Style inchangé */
+        body {
+            margin: 0 0% 5% 13%;
+                        font-family: Arial, sans-serif;
+
+        }
+        .rect {
+            text-align: center;
+            background-color: gray;
+            width: 85%;
+            font-family: "Georgia", "Segoe UI", sans-serif;
+            margin-bottom: 5%;
+            font-size: 20px;
+        }
+        .rect h2 {
+            padding: 10px;
+        }
+        .info h2 {
+            text-align: center;
+            margin-right: 15%;
+            margin-top: -30px;
+        }
+        .info {
+            margin-left: 4%;
+        }
+        .qrc {
+            margin-top: 5%;
+            margin-left: 5%;
+        }
+        .info h4 {
+            margin-right: 21%;
+            float: right;
+        }
+        .info-gauche p span.label {
+            font-weight: bold;
+            display: inline-block;
+            width: 130px;
+        }
+        .info p {
+            margin-top: 5%;
+        }
+        .img {
+            width: 200px;
+            height: 100px;
+        }
+        .info-droite {
+            float: right;
+            margin-right: 21%;
+            font-weight: bolder;
+        }
+        .table-bulletin {
+            width: 77%;
+            border-collapse: collapse;
+            margin-top: 20px;
+            margin-left: 4%;
+            font-family: Arial, sans-serif;
+            font-size: 14px;
+        }
+        .table-bulletin th,
+        .table-bulletin td {
+            border: 1px solid #000;
+            padding: 8px;
+        }
+        .table-td {
+            text-align: center;
+        }
+        .table-bulletin th {
+            background-color: #f2f2f2;
+            font-weight: bold;
+        }
+        .table-bulletin tr:nth-child(even) {
+            background-color: #fafafa;
+        }
+        .table-bulletin tr:hover {
+            background-color: #f0f0f0;
+        }
+        .table-bulletin tfoot td {
+            font-weight: bold;
+            background-color: #e6e6e6;
+        }
+        .last {
+            float: right;
+            margin-right: 24%;
+            width: 30%;
+            margin-top: 5%;
+        }
+        .labe {
+            font-weight: bold;
+            display: inline-block;
+            width: 180px;
+        }
+    </style>
+</head>
+<body>
+    <img class="img" src="logo.png" alt="Logo">
+    <div class="rect">
+        <h2>RELEVE DE NOTES L1 IRT</h2>
+    </div>
+    <div class="info">
+        <h2><strong><?= htmlspecialchars($etudiant['nom']) ?> <?= htmlspecialchars($etudiant['prenom']) ?></strong></h2>
+        <h4><strong>Année Académique</strong> 2024-2025</h4><br>
+        <div class="info-gauche">
+            <p>
+                <span class="label">Matricule</span>: <?= htmlspecialchars($etudiant['matricule']) ?><br>
+                <span class="label">DOMAINE</span>: Sciences et Technologies<br>
+                <span class="label">MENTION</span>: <?= htmlspecialchars($etudiant['filiere']) ?><br>
+                <span class="label">SPECIALITE</span>: <?= htmlspecialchars($etudiant['classe']) ?>
+            </p>
+        </div>
+        <div class="info-droite">
+            SEMESTRE : 1
+        </div>
+        <br>
+        <br>
+    </div>
+
+    <table class="table-bulletin">
+        <tr>
+            <th>Matière</th>
+            <th>Note</th>
+            <th>Coef</th> 
+            <th>Validation</th>
+        </tr> 
+        <?php 
+        foreach ($matieres as $matiere) : 
+            // Vérifier si l'étudiant a une note pour cette matière
+            $note = isset($notes_etudiant[$matiere['id']]) ? $notes_etudiant[$matiere['id']] : "-";
+            
+            // Calculs uniquement si la note existe
+            if ($note !== "-") {
+                $valid = ($note >= 10) ? "Validé" : "Non Validé";
+                $credit = ($note >= 10) ? $matiere['coefficient'] : 0;
+                $total_coef += $matiere['coefficient'];
+                $total_note_coef += $note * $matiere['coefficient'];
+                $total_credits += $credit;
+            } else {
+                $valid = "-";
+            }
+        ?>
+        <tr>
+            <td><?= htmlspecialchars($matiere['nom']) ?></td>
+            <td class="table-td"><?= $note ?></td>
+            <td class="table-td"><?= htmlspecialchars($matiere['coefficient']) ?></td>
+            <td class="table-td"><?= $valid ?></td>
+        </tr>
+        <?php endforeach; ?>
+        <tfoot>
+            <tr>
+                <td colspan="2">Totaux</td>
+                <td class="table-td"><?= $total_coef ?></td>
+                <td class="table-td"><?= $total_credits ?> crédits</td>
+            </tr>
+        </tfoot>
+    </table>
+
+    <?php
+    $moyenne = $total_coef > 0 ? round($total_note_coef / $total_coef, 2) : 0;
+    // Semestre validé si au moins 80% des crédits sont obtenus (critère plus souple)
+    $credits_requis = 30;
+    $pourcentage = ($total_credits / $credits_requis) * 100;
+    $statut = ($pourcentage >= 80) ? "Semestre validé" : "Semestre non validé";
+
+    // Création d'un dossier spécifique pour les QR codes si nécessaire
+    $qrDir = "qrcodes";
+    if (!file_exists($qrDir)) {
+        mkdir($qrDir, 0755, true);
+    }
+
+    // QR Code avec nom de fichier contenant un timestamp
+    $timestamp = time();
+    $dataQR = "Matricule: {$etudiant['matricule']}\nNom: {$etudiant['nom']} {$etudiant['prenom']}\nCrédits: $total_credits\nMoyenne: $moyenne\nStatut: $statut";
+    $qrFile = "$qrDir/qr_{$etudiant['matricule']}_{$timestamp}.png";
+    QRcode::png($dataQR, $qrFile);
+    
+    // Supprimer les anciens QR codes du même étudiant (garder seulement les 5 derniers)
+    $files = glob("$qrDir/qr_{$etudiant['matricule']}_*.png");
+    if (count($files) > 5) {
+        usort($files, function($a, $b) {
+            return filemtime($a) - filemtime($b);
+        });
+        
+        $filesToDelete = array_slice($files, 0, count($files) - 5);
+        foreach ($filesToDelete as $file) {
+            unlink($file);
+        } 
+    }
+    ?>
+
+    <div class="last">
+        <div class="info-gauche">
+            <p>
+                <span class="labe">Total Crédits :</span> <?= $total_credits ?>/<?= $credits_requis ?><br>
+                <span class="labe">Moyenne Générale :</span> <?= $moyenne ?>/20<br>
+                <span class="labe">Décision du jury :</span> <?= $statut ?>
+            </p>
+        </div>
+    </div>
+
+    <img class="qrc" src="<?= $qrFile ?>" alt="QR Code">
+</body>
+</html> */
+

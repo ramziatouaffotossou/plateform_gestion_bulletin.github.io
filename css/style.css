@@ -1,0 +1,710 @@
+/* 
+ * CSS consolidé pour le système de gestion scolaire
+ * Pages: accueil, étudiants, matières, notes
+ * Ce fichier contient tous les styles nécessaires pour l'interface utilisateur
+ */
+
+/* ========== STYLES DE BASE ========== */
+body {
+    background-color: #121820; /* Fond sombre pour réduire la fatigue oculaire */
+    color: #e4e6eb; /* Texte clair pour contraste optimal */
+    font-family: 'Poppins', 'Roboto', sans-serif; /* Polices modernes avec fallbacks */
+    padding-top: 70px; /* Espace pour l'en-tête fixe */
+    margin: 0; /* Suppression des marges par défaut du navigateur */
+    line-height: 1.6; /* Espacement vertical pour améliorer la lisibilité */
+}
+
+/* ========== EN-TÊTE ET NAVIGATION ========== */
+header.main-header {
+    background-color: rgba(22, 28, 36, 0.95); /* Fond semi-transparent */
+    backdrop-filter: blur(10px); /* Effet de flou pour le contenu défilant */
+    padding: 15px 0; /* Espacement vertical */
+    position: fixed; /* Fixe l'en-tête en haut de la page */
+    top: 0;
+    left: 0;
+    width: 100%;
+    z-index: 999; /* Assure que l'en-tête reste au-dessus des autres éléments */
+    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.5); /* Ombre subtile pour effet de profondeur */
+    border-bottom: 1px solid #2c3440; /* Bordure fine pour délimiter l'en-tête */
+}
+
+.nav-container {
+    max-width: 1300px; /* Limite la largeur sur les grands écrans */
+    margin: 0 auto; /* Centrage horizontal */
+    display: flex; /* Active le modèle Flexbox */
+    justify-content: space-between; /* Répartit l'espace entre les éléments */
+    align-items: center; /* Centre verticalement */
+    padding: 0 2rem; /* Espacement horizontal */
+}
+
+.nav-menu {
+    list-style: none; /* Supprime les puces de liste */
+    display: flex; /* Disposition horizontale */
+    gap: 1.5rem; /* Espacement entre les éléments */
+    padding: 0;
+    margin: 0;
+}
+
+.nav-menu li a {
+    color: #e4e6eb; /* Couleur claire pour lisibilité */
+    text-decoration: none; /* Supprime le soulignement par défaut */
+    font-weight: 500; /* Semi-gras pour meilleure visibilité */
+    padding: 8px 16px; /* Agrandit la zone cliquable */
+    border-radius: 4px; /* Coins arrondis */
+    transition: all 0.3s ease; /* Animation douce pour tous les changements */
+    position: relative; /* Nécessaire pour l'indicateur de survol */
+}
+
+.nav-menu li a:hover {
+    color: #4d84e2; /* Bleu vif au survol */
+}
+
+.nav-menu li a::after {
+    content: ''; /* Élément vide pour l'indicateur */
+    position: absolute;
+    width: 0; /* Commence invisible */
+    height: 2px; /* Épaisseur de la ligne */
+    bottom: 0;
+    left: 50%; /* Centre la ligne */
+    background-color: #4d84e2; /* Couleur bleue assortie */
+    transition: all 0.3s ease; /* Animation douce */
+    transform: translateX(-50%); /* Assure un centrage parfait */
+}
+
+.nav-menu li a:hover::after {
+    width: 70%; /* Expansion de la ligne à 70% de la largeur du lien */
+}
+
+.group-info {
+    color: #4d84e2; /* Bleu d'accentuation */
+    font-weight: 600; /* Gras pour importance */
+    font-size: 1.1rem; /* Légèrement plus grand */
+    letter-spacing: 0.5px; /* Espacement des lettres pour lisibilité */
+}
+
+/* ========== MISE EN PAGE ET CONTENEURS ========== */
+.container {
+    max-width: 1300px; /* Largeur maximale pour grands écrans */
+    margin: 2rem auto; /* Centrage horizontal avec espace vertical */
+    padding: 0 2rem; /* Espacement horizontal intérieur */
+}
+
+/* ========== CARTES ET CONTENEURS ========== */
+.card {
+    background: linear-gradient(145deg, #17202b, #1e2834); /* Dégradé subtil pour profondeur */
+    padding: 30px; /* Espacement intérieur généreux */
+    border-radius: 12px; /* Coins bien arrondis */
+    margin-bottom: 25px; /* Espacement entre les cartes */
+    box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3); /* Ombre portée pour effet 3D */
+    border: 1px solid #2c3440; /* Bordure fine pour délimitation */
+    transition: transform 0.3s ease, box-shadow 0.3s ease; /* Animations fluides */
+}
+
+.card:hover {
+    transform: translateY(-5px); /* Légère élévation */
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.4); /* Ombre plus prononcée */
+}
+
+/* Carte d'introduction spécifique à la page d'accueil */
+.intro {
+    text-align: center; /* Centre le texte */
+    margin-bottom: 3rem; /* Espacement important en dessous */
+    background: linear-gradient(145deg, #17202b, #1e2834); /* Même dégradé que .card */
+    padding: 30px;
+    border-radius: 12px;
+    box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+    border: 1px solid #2c3440;
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.intro:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.4);
+}
+
+.intro h1 {
+    color: #4d84e2; /* Couleur d'accentuation */
+    margin-top: 0;
+    position: relative; /* Pour le positionnement du séparateur */
+    padding-bottom: 15px; /* Espace pour le séparateur */
+    margin-bottom: 25px;
+}
+
+.intro h1::after {
+    content: '';
+    position: absolute;
+    left: 50%; /* Centre horizontalement */
+    bottom: 0;
+    height: 3px; /* Épaisseur du trait */
+    width: 80px; /* Largeur fixe */
+    background: linear-gradient(90deg, #3a63ab, #4d84e2); /* Dégradé bleu */
+    border-radius: 3px; /* Bords arrondis */
+    transform: translateX(-50%); /* Assure un centrage parfait */
+}
+
+.intro p {
+    font-size: 1.1rem; /* Légèrement plus grand */
+    line-height: 1.6; /* Espacement des lignes pour lisibilité */
+    max-width: 800px; /* Limite la largeur pour améliorer la lecture */
+    margin: 0 auto; /* Centrage horizontal */
+    color: #b0b8c1; /* Gris clair pour contraste modéré */
+}
+
+/* ========== TYPOGRAPHIE ========== */
+h1, h2 {
+    color: #4d84e2; /* Couleur d'accentuation */
+    font-weight: 600; /* Gras mais pas trop lourd */
+    margin-top: 0;
+    position: relative; /* Pour le positionnement du séparateur */
+    padding-bottom: 15px; /* Espace pour le séparateur */
+    margin-bottom: 25px;
+}
+
+h1::after, h2::after {
+    content: '';
+    position: absolute;
+    left: 0; /* Aligné à gauche */
+    bottom: 0;
+    height: 3px; /* Épaisseur du trait */
+    width: 60px; /* Largeur fixe */
+    background: linear-gradient(90deg, #3a63ab, #4d84e2); /* Dégradé bleu */
+    border-radius: 3px; /* Bords arrondis */
+}
+
+/* Titres de section centrés */
+.section-title {
+    text-align: center; /* Centre le texte */
+    color: #4d84e2; /* Couleur d'accentuation */
+    font-weight: 600;
+    margin-top: 0;
+    position: relative;
+    padding-bottom: 15px;
+    margin-bottom: 25px;
+}
+
+.section-title::after {
+    content: '';
+    position: absolute;
+    left: 50%; /* Centre horizontalement */
+    bottom: 0;
+    height: 3px;
+    width: 80px;
+    background: linear-gradient(90deg, #3a63ab, #4d84e2);
+    border-radius: 3px;
+    transform: translateX(-50%); /* Assure un centrage parfait */
+}
+
+/* ========== FORMULAIRES ET CHAMPS DE SAISIE ========== */
+.form-group {
+    margin-bottom: 20px; /* Espace entre les groupes de champs */
+}
+
+label {
+    display: block; /* Force le passage à la ligne */
+    margin-bottom: 8px; /* Espace avant le champ */
+    font-weight: 500; /* Semi-gras pour visibilité */
+    color: #b0b8c1; /* Gris clair pour contraste modéré */
+}
+
+input, select, textarea {
+    width: calc(100% - 32px); /* Largeur complète moins le padding */
+    padding: 12px 15px; /* Espacement interne généreux */
+    background-color: #1a2330; /* Fond légèrement plus clair */
+    border: 1px solid #2c3440; /* Bordure fine */
+    border-radius: 8px; /* Coins arrondis */
+    color: #e4e6eb; /* Texte clair */
+    font-size: 1rem; /* Taille standard */
+    transition: all 0.3s ease; /* Animation douce */
+    margin-bottom: 15px; /* Espace après le champ */
+}
+
+input[type="number"] {
+    width: calc(100% - 32px); /* Assure la cohérence avec les autres champs */
+}
+
+input:focus, select:focus, textarea:focus {
+    outline: none; /* Supprime le contour par défaut du navigateur */
+    border-color: #4d84e2; /* Bordure colorée */
+    box-shadow: 0 0 0 3px rgba(77, 132, 226, 0.2); /* Halo subtil */
+}
+
+/* Style personnalisé pour les cases à cocher */
+input[type="checkbox"] {
+    width: auto; /* Annule la largeur imposée précédemment */
+    accent-color: #4d84e2; /* Coloration personnalisée (navigateurs récents) */
+}
+
+/* ========== BOUTONS ========== */
+button {
+    cursor: pointer; /* Curseur main au survol */
+    font-weight: 600; /* Semi-gras pour lisibilité */
+    padding: 14px 20px; /* Espacement interne généreux */
+    border-radius: 8px; /* Coins arrondis */
+    transition: all 0.3s ease; /* Animation douce */
+    font-size: 1rem; /* Taille standard */
+    letter-spacing: 0.5px; /* Espacement des lettres pour lisibilité */
+    border: none; /* Supprime la bordure par défaut */
+    width: 100%; /* Largeur complète */
+    margin-top: 10px; /* Espace au-dessus */
+}
+
+button.supprimer {
+    background: linear-gradient(135deg, #e53935, #c62828); /* Dégradé rouge */
+    color: white; /* Texte blanc pour contraste */
+}
+
+button.supprimer:hover {
+    background: linear-gradient(135deg, #d32f2f, #b71c1c); /* Dégradé plus foncé */
+    transform: translateY(-2px); /* Légère élévation */
+    box-shadow: 0 5px 10px rgba(198, 40, 40, 0.3); /* Ombre rouge */
+}
+
+button.valider {
+    background: linear-gradient(135deg, #2e7d32, #1b5e20); /* Dégradé vert */
+    color: white; /* Texte blanc pour contraste */
+    margin-top: 25px; /* Espace supérieur plus important */
+}
+
+button.valider:hover {
+    background: linear-gradient(135deg, #246428, #0d4716); /* Dégradé plus foncé */
+    transform: translateY(-2px); /* Légère élévation */
+    box-shadow: 0 5px 10px rgba(30, 94, 32, 0.3); /* Ombre verte */
+}
+
+/* Boutons d'appel à l'action (CTA) */
+.cta-button {
+    display: inline-block;
+    background: linear-gradient(90deg, #3a63ab, #4d84e2);
+    color: white;
+    padding: 12px 25px;
+    border-radius: 30px;
+    letter-spacing: 0.5px; /* Espacement des lettres pour lisibilité */
+    font-weight: 600;
+    text-decoration: none;
+    transition: all 0.3s ease;
+    border: none;
+    margin-top: 20px; /* Espace au-dessus */
+    box-shadow: 0 4px 15px rgba(77, 132, 226, 0.3);
+        }
+.cta-button:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 6px 20px rgba(77, 132, 226, 0.5);
+        }
+
+/* Conteneurs pour groupes de boutons */
+.action-buttons {
+    display: flex; /* Disposition horizontale */
+    gap: 15px; /* Espacement entre les boutons */
+    margin-top: 20px; /* Espace au-dessus du groupe */
+}
+
+.action-buttons button {
+    flex: 1; /* Distribution équitable de l'espace */
+}
+
+.action-center {
+    display: flex;
+    justify-content: center; /* Centrage horizontal */
+}
+
+.action-center button {
+    max-width: 300px; /* Largeur maximale */
+}
+
+.table-actions {
+    display: flex;
+    justify-content: flex-end; /* Alignement à droite */
+    margin-top: 20px; /* Espace au-dessus */
+}
+
+.table-actions button {
+    width: auto; /* Ajustement au contenu */
+    min-width: 150px; /* Largeur minimale */
+}
+
+/* ========== TABLEAUX ========== */
+table {
+    width: 100%; /* Largeur complète */
+    background-color: #151515; /* Fond foncé */
+    border-collapse: separate; /* Nécessaire pour les bordures arrondies */
+    border-spacing: 0; /* Supprime l'espace entre les cellules */
+    margin-top: 20px; /* Espace au-dessus */
+    margin-bottom: 20px; /* Espace en dessous */
+    box-shadow: 0 3px 8px rgba(0, 0, 0, 0.3); /* Ombre portée */
+    border-radius: 10px; /* Coins arrondis */
+    overflow: hidden; /* Cache débordement pour bordures arrondies */
+}
+
+th, td {
+    padding: 15px; /* Espacement interne */
+    text-align: left; /* Alignement du texte */
+    border-bottom: 1px solid #2c3440; /* Ligne séparatrice fine */
+}
+
+th {
+    background-color: #212121; /* Fond légèrement plus clair */
+    color: #ffffff; /* Texte blanc pour contraste */
+    font-weight: 600; /* Semi-gras */
+    letter-spacing: 0.5px; /* Espacement des lettres */
+    text-transform: uppercase; /* Majuscules pour distinction */
+    font-size: 0.9rem; /* Taille légèrement réduite */
+}
+
+tr:nth-child(even) {
+    background-color: #181818; /* Fond légèrement plus clair pour lignes paires */
+}
+
+tr:hover {
+    background-color: #1e1e1e; /* Surbrillance légère au survol */
+}
+
+/* Conteneur pour tableaux larges avec défilement */
+.table-wrapper {
+    overflow-x: auto; /* Défilement horizontal si nécessaire */
+}
+
+/* Colonne fixe pour les noms d'étudiants */
+.etudiant-column {
+    position: sticky; /* Fixe la colonne pendant le défilement */
+    left: 0; /* Alignée à gauche */
+    background-color: #212121; /* Fond assorti aux en-têtes */
+    z-index: 1; /* Au-dessus des autres cellules pendant le défilement */
+}
+
+/* Liens dans les tableaux */
+.name-link {
+    color: #b388ff; /* Violet clair distinctif */
+    text-decoration: none; /* Supprime le soulignement par défaut */
+    font-weight: 500; /* Semi-gras pour visibilité */
+    transition: all 0.3s ease; /* Animation douce */
+    position: relative; /* Pour le positionnement du soulignement */
+}
+
+.name-link:hover {
+    color: #7c4dff; /* Violet plus vif */
+}
+
+.name-link::after {
+    content: '';
+    position: absolute;
+    width: 0; /* Commence invisible */
+    height: 1px; /* Épaisseur fine */
+    bottom: -2px; /* Position sous le texte */
+    left: 0;
+    background-color: #7c4dff; /* Couleur assortie */
+    transition: all 0.3s ease; /* Animation douce */
+}
+
+.name-link:hover::after {
+    width: 100%; /* Largeur complète au survol */
+}
+
+/* ========== FONCTIONNALITÉS ET MEMBRES (PAGE D'ACCUEIL) ========== */
+.hero-section {
+    background: linear-gradient(145deg, #121820, #17202b);
+    padding: 80px 0;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+    border-radius: 0 0 30px 30px;
+    box-shadow: 0 10px 20px rgba(0, 0, 0, 0.3);
+    margin-bottom: 40px;
+}
+
+.hero-content {
+    max-width: 800px;
+    margin: 0 auto;
+    position: relative;
+    z-index: 2;
+}
+
+.hero-content h1 {
+    font-size: 2.5rem;
+    margin-bottom: 20px;
+    color: #4d84e2;
+}
+
+.hero-content p {
+    font-size: 1.1rem;
+    color: #b0b8c1;
+    margin-bottom: 30px;
+}
+
+
+
+
+.features-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 30px;
+    padding: 20px 0;
+}
+
+.feature-card {
+    background: linear-gradient(145deg, #17202b, #1e2834);
+    border-radius: 12px;
+    padding: 30px;
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+    box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+    border: 1px solid #2c3440;
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+}
+
+.feature-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.4);
+}
+
+.feature-icon {
+    font-size: 2.5rem;
+    color: #4d84e2;
+    margin-bottom: 20px;
+}
+
+.feature-card h3 {
+    color: #e4e6eb;
+    margin-top: 0;
+    font-size: 1.3rem;
+    position: relative;
+    padding-bottom: 15px;
+}
+
+.feature-card h3::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    bottom: 0;
+    height: 2px;
+    width: 50px;
+    background: linear-gradient(90deg, #3a63ab, #4d84e2);
+    border-radius: 2px;
+}
+
+.feature-card p {
+    color: #b0b8c1;
+    margin-top: 10px;
+    flex-grow: 1;
+}
+
+.team-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 30px;
+}
+.member {
+    background: linear-gradient(145deg, #17202b, #1e2834); /* Dégradé subtil */
+    padding: 15px; /* Espacement interne */
+    border-radius: 12px; /* Coins arrondis */
+    text-align: center; /* Centre le contenu */
+    box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3); /* Ombre portée */
+    border: 1px solid #2c3440; /* Bordure fine */
+    transition: transform 0.3s ease, box-shadow 0.3s ease; /* Animation fluide */
+}
+
+
+.member:hover {
+    transform: translateY(-5px); /* Légère élévation */
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.4); /* Ombre renforcée */
+}
+
+.member-image {
+    height: 270px;
+    overflow: hidden;
+    position: relative;
+}
+
+.member-image img {
+    width: 190px; /* Taille fixe */
+    height: 190px;
+    object-fit: cover; /* Coupe sans déformation */
+    border-radius: 50%; /* Forme circulaire */
+    margin-top: 27px;
+    margin-bottom: 0px; /* Espace sous l'image */
+    border: 3px solid #4d84e2; /* Bordure colorée */
+    transition: transform 0.3s ease; /* Animation fluide */
+    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.3); /* Ombre portée */
+            
+ }
+.member:hover img {
+    transform: scale(1.25); /* Léger agrandissement */
+}
+
+.member-info {
+    padding: 20px;
+    text-align: center;
+}
+
+.member-info h3 {
+    color: #e4e6eb;
+    margin-top: 0;
+    margin-bottom: 5px;
+}
+
+.member-info p {
+    color: #4d84e2;
+    margin: 0;
+    font-size: 0.9rem;
+}
+.wave-divider {
+            width: 100%;
+            overflow: hidden;
+            line-height: 0;
+            transform: rotate(180deg);
+            margin-top: -40px;
+            margin-bottom: 40px;
+        }
+        
+        .wave-divider svg {
+            position: relative;
+            display: block;
+            width: calc(100% + 1.3px);
+            height: 40px;
+        }
+        
+        .wave-divider .shape-fill {
+            fill: #121820;
+        }
+/* ========== MESSAGES DE NOTIFICATION ========== */
+.message {
+    background: linear-gradient(135deg, #2e7d32, #1b5e20); /* Dégradé vert */
+    color: white; /* Texte blanc pour contraste */
+    padding: 15px; /* Espacement interne */
+    border-radius: 8px; /* Coins arrondis */
+    margin-bottom: 20px; /* Espace en dessous */
+    animation: fadeOut 5s forwards; /* Animation de disparition après 5s */
+    box-shadow: 0 5px 15px rgba(30, 94, 32, 0.3); /* Ombre verte */
+}
+
+/* Animation pour la disparition progressive des messages */
+@keyframes fadeOut {
+    0% {
+        opacity: 1; /* Pleinement visible au début */
+    }
+    80% {
+        opacity: 1; /* Reste visible pendant 80% de l'animation */
+    }
+    100% {
+        opacity: 0; /* Invisible à la fin */
+        display: none; /* Retire de l'affichage */
+    }
+}
+
+.message.error {
+    background: linear-gradient(135deg, #e53935, #c62828); /* Dégradé rouge */
+    box-shadow: 0 5px 15px rgba(198, 40, 40, 0.3); /* Ombre rouge */
+}
+
+/* ========== STYLES SPÉCIFIQUES POUR LA PAGE DES NOTES ========== */
+.good-note {
+    color: #4caf50; /* Vert vif */
+    font-weight: bold; /* Gras pour importance */
+}
+
+.average-note {
+    color: #ff9800; /* Orange */
+    font-weight: bold;
+}
+
+.bad-note {
+    color: #f44336; /* Rouge */
+    font-weight: bold;
+}
+
+.note-cell {
+    position: relative; /* Pour positionnement absolu de l'icône */
+}
+
+.note-content {
+    display: flex;
+    justify-content: center; /* Centre horizontalement */
+    align-items: center; /* Centre verticalement */
+}
+
+.note-value {
+    font-weight: bold; /* Gras pour importance */
+}
+
+.edit-icon {
+    visibility: hidden; /* Masquée initialement */
+    margin-left: 5px; /* Espace après la note */
+    color: #4d84e2; /* Bleu d'accentuation */
+    cursor: pointer; /* Curseur main pour action */
+    transition: all 0.3s ease; /* Animation douce */
+}
+
+.note-cell:hover .edit-icon {
+    visibility: visible; /* Rend visible au survol */
+}
+
+.note-absent {
+    color: #777; /* Gris pour importance réduite */
+    font-style: italic; /* Texte en italique pour distinguer visuellement */
+}
+
+/* ========== ONGLETS ========== */
+.tabs {
+    display: flex; /* Disposition horizontale */
+    margin-bottom: 20px; /* Espace sous les onglets */
+}
+
+.tab {
+    padding: 12px 20px; /* Espacement interne généreux */
+    background-color: #1a2330; /* Fond sombre */
+    color: #e4e6eb; /* Texte clair */
+    border: 1px solid #2c3440; /* Bordure fine */
+    border-bottom: none; /* Supprime la bordure inférieure */
+    cursor: pointer; /* Curseur main pour indiquer l'interactivité */
+    flex: 1; /* Distribution équitable de l'espace */
+    text-align: center; /* Centre le texte */
+    font-weight: 600; /* Semi-gras pour lisibilité */
+    letter-spacing: 0.5px; /* Espacement des lettres */
+    border-radius: 8px 8px 0 0; /* Coins arrondis uniquement en haut */
+    transition: all 0.3s ease; /* Animation douce */
+}
+
+.tab:hover {
+    background-color: #212b38; /* Fond légèrement plus clair */
+}
+
+.tab.active {
+    background-color: #4d84e2; /* Fond bleu d'accentuation */
+    color: #ffffff; /* Texte blanc pour contraste */
+    border-color: #4d84e2; /* Bordure assortie */
+}
+
+/* ========== PIED DE PAGE ========== */
+footer {
+    text-align: center; /* Centre le contenu */
+    margin-top: 4rem; /* Grand espace avant le pied de page */
+    padding: 2rem; /* Espacement interne généreux */
+    background-color: rgba(22, 28, 36, 0.95); /* Fond semi-transparent */
+    color: #b0b8c1; /* Gris clair pour contraste modéré */
+    border-top: 1px solid #2c3440; /* Bordure fine en haut */
+}
+
+/* ========== DESIGN RESPONSIVE ========== */
+@media (max-width: 768px) {
+    /* Réduction de l'espacement du menu de navigation */
+    .nav-menu {
+        gap: 0.8rem; /* Espacement réduit entre les éléments */
+    }
+    
+    /* Réduction de la taille et du padding des liens de navigation */
+    .nav-menu li a {
+        padding: 6px 10px; /* Espacement interne réduit */
+        font-size: 0.9rem; /* Taille de police réduite */
+    }
+    
+    /* Réduction du padding pour les conteneurs principaux */
+    .card, .intro, .feature-card, .member {
+        padding: 20px; /* Espacement interne réduit */
+    }
+    
+    /* Transformation des tableaux en conteneurs défilables horizontalement */
+    table {
+        display: block; /* Transforme en bloc */
+        overflow-x: auto; /* Permet le défilement horizontal */
+    }
+}
